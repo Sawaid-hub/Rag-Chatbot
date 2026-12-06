@@ -152,6 +152,28 @@ class VoiceAssistant:
     def handle(self, command: str) -> None:
         command = command.strip()
         self.log_line("You", command)
+        normalized = command.lower().strip(" .!?\t")
+        sites = {"youtube": "https://www.youtube.com", "google": "https://www.google.com",
+                 "gmail": "https://mail.google.com", "wikipedia": "https://www.wikipedia.org",
+                 "github": "https://github.com"}
+        match = re.fullmatch(r"(?:please\s+)?(?:open|go to|launch)\s+(?:the\s+)?([a-z ]+?)(?:\s+on chrome)?", normalized)
+        if match:
+            target = match.group(1).strip()
+            if target in sites:
+                self.open_website(sites[target], target)
+                return
+            aliases = {"notepad": "notepad", "calculator": "calculator", "calc": "calculator",
+                       "file explorer": "explorer", "explorer": "explorer", "downloads": "downloads",
+                       "documents": "documents", "desktop": "desktop"}
+            if target in aliases:
+                self.open_target(aliases[target])
+                return
+        if re.fullmatch(r"(?:please\s+)?copy\s+(?:a\s+)?folder", normalized):
+            self.copy_folder()
+            return
+        if re.fullmatch(r"(?:please\s+)?download\s+(?:a\s+)?file", normalized):
+            self.download_file()
+            return
         model_name = self.model_name.get().strip()
         threading.Thread(target=self._chat_worker, args=(command, model_name), daemon=True).start()
 
@@ -171,10 +193,11 @@ class VoiceAssistant:
                 "Never claim an action is complete before it runs. Do not invent commands or run arbitrary code. "
                 "For unsupported tasks, say so and offer available actions."
             )}]
-            messages.extend(self.history[-10:])
+            messages.extend(self.history[-4:])
             messages.append({"role": "user", "content": command})
             payload = json.dumps({"model": model_name, "messages": messages,
-                                  "stream": False}).encode()
+                                  "stream": False, "keep_alive": "30m",
+                                  "options": {"num_predict": 120}}).encode()
             req = urllib.request.Request("http://localhost:11434/api/chat", data=payload,
                                          headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=180) as response:
