@@ -1,6 +1,6 @@
 # Everyday Voice Assistant
 
-A local conversational voice assistant for everyday Windows tasks. It uses PocketSphinx for local speech recognition, Windows voices for spoken replies, and a local model served by [Ollama](https://ollama.com/) to understand natural-language requests.
+A local conversational voice assistant for everyday Windows tasks. It uses online Google speech recognition for microphone input, Windows voices for spoken replies, and a local model served by [Ollama](https://ollama.com/) to understand natural-language requests. Speech recognition needs an internet connection; conversation with Ollama stays on the local machine.
 
 ## Run it
 
@@ -23,5 +23,5 @@ The default model is `gpt-oss:20b-64k`, which was present in the Ollama model li
 - Copy a folder after choosing source and destination and confirming.
 - Download a file from an HTTPS URL after choosing a save location and confirming.
 
-The model can converse naturally, but desktop actions are limited to these flows. Speech recognition remains local and lightweight; the app also has a typed-command fallback. Model replies require the local Ollama service to be running. The assistant does not upload conversations to a hosted AI service.
+The model can converse naturally, but desktop actions are limited to these flows. The app also has a typed-command fallback. Model replies require the local Ollama service to be running.
 

@@ -74,7 +74,7 @@ class VoiceAssistant:
             with sr.Microphone() as source:
                 self.recognizer.adjust_for_ambient_noise(source, duration=0.5)
                 audio = self.recognizer.listen(source, timeout=6, phrase_time_limit=12)
-            command = self.recognizer.recognize_sphinx(audio)
+            command = self.recognizer.recognize_google(audio)
             self.root.after(0, lambda: self.handle(command))
         except sr.WaitTimeoutError:
             self.root.after(0, lambda: self.say("I didn't hear anything. Try again."))
